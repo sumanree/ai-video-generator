@@ -1,60 +1,95 @@
+
 import streamlit as st
 import os
+import io
 
 st.set_page_config(
-    page_title="AI Long Video Generator",
-    page_icon="🎬",
+    page_title="NEXORA AI",
+    page_icon="🤖",
     layout="wide"
 )
 
-st.title("🎬 AI LONG VIDEO GENERATOR")
-st.subheader("Create Your Own AI Videos")
+st.title("🤖 NEXORA AI - MASTER AGENT")
+st.subheader("Your Personal AI Studio")
 
-st.success("Welcome to Your Personal AI Video Studio!")
-
-st.markdown("---")
-
-prompt = st.text_area(
-    "✍️ Enter Your Video Story",
-    placeholder="Example: A poor farmer becomes rich..."
+menu = st.sidebar.selectbox(
+    "Choose Your Work",
+    ["Dashboard", "Video Maker", "Voice Over",
+     "Thumbnail Maker", "Social Media", "About"]
 )
 
-duration = st.selectbox(
-    "⏱️ Select Video Length",
-    ["1 Minute", "2 Minutes", "3 Minutes", "5 Minutes"]
-)
+if menu == "Dashboard":
+    st.success("Welcome to Your Personal AI Studio!")
+    st.write("Create videos, voice overs and thumbnails.")
 
-quality = st.selectbox(
-    "🎥 Video Quality",
-    ["720p HD", "1080p Full HD"]
-)
+elif menu == "Voice Over":
+    st.header("🎤 Voice Over Studio")
 
-ratio = st.selectbox(
-    "📱 Video Format",
-    ["9:16 Vertical", "16:9 Landscape", "1:1 Square"]
-)
+    text = st.text_area(
+        "Enter voice-over text",
+        placeholder="Apni voice-over script yahan likho..."
+    )
 
-voice = st.selectbox(
-    "🎙️ AI Voice",
-    ["Hindi", "English", "Bengali"]
-)
+    voice = st.selectbox(
+        "Select Voice",
+        ["Male", "Female"]
+    )
 
-music = st.checkbox("🎵 Background Music", value=True)
+    language = st.selectbox(
+        "Language",
+        ["Hindi", "English", "Bengali", "Assamese"]
+    )
 
-uploaded_image = st.file_uploader(
-    "🖼️ Upload Image (Optional)",
-    type=["jpg", "jpeg", "png"]
-)
+    if st.button("🎙️ Generate Voice"):
+        if text.strip():
+            try:
+                from gtts import gTTS
 
-if st.button("🚀 GENERATE MY VIDEO", use_container_width=True):
-    if not prompt.strip():
-        st.error("Please enter your video story.")
-    else:
-        st.info("Your video request is ready.")
-        st.warning(
-            "Connect your video generation API to create real videos. "
-            "Video generation is not active yet."
-        )
+                lang_codes = {
+                    "Hindi": "hi",
+                    "English": "en",
+                    "Bengali": "bn",
+                    "Assamese": "as"
+                }
 
-st.markdown("---")
-st.caption("AI Long Video Generator | Made with ❤️")
+                tts = gTTS(
+                    text=text,
+                    lang=lang_codes[language],
+                    slow=False
+                )
+
+                audio = io.BytesIO()
+                tts.write_to_fp(audio)
+                audio.seek(0)
+
+                st.success("Voice Generated!")
+                st.audio(audio, format="audio/mp3")
+
+                st.download_button(
+                    "⬇️ Download Voice",
+                    data=audio.getvalue(),
+                    file_name="nexora_voice.mp3",
+                    mime="audio/mpeg"
+                )
+
+            except Exception as e:
+                st.error(f"Voice generation failed: {e}")
+        else:
+            st.warning("Please enter your script first.")
+
+elif menu == "Video Maker":
+    st.header("🎬 AI Video Maker")
+    st.text_area("Enter your video story")
+    st.info("Video generation feature coming soon.")
+
+elif menu == "Thumbnail Maker":
+    st.header("🖼️ Thumbnail Maker")
+    st.text_input("Enter thumbnail title")
+
+elif menu == "Social Media":
+    st.header("📱 Social Media Studio")
+    st.text_area("Enter your post content")
+
+elif menu == "About":
+    st.header("About NEXORA AI")
+    st.write("Your Personal AI Studio")
